@@ -1,0 +1,59 @@
+name: Scan and publish
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '4,19,34,49 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test test.mjs
+        if: github.event_name != 'schedule'
+      - run: node scan.mjs
+      - name: Save the wall
+        run: |
+          git diff --quiet claims.json && exit 0
+          git config user.name "small-change-bot"
+          git config user.email "small-change-bot@users.noreply.github.com"
+          git commit -qm "Update the wall" claims.json
+          git pull --rebase -q
+          git push -q
+      - run: mkdir _site && cp index.html style.css app.js core.js config.js claims.json share.png _site/
+      - uses: actions/upload-pages-artifact@v3
+
+  # Runs after every scan, so a failed publish is repaired by the next one.
+  publish:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url }}
+    steps:
+      - id: first
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.first.outcome == 'failure'
+        run: sleep 30
+      - id: second
+        if: steps.first.outcome == 'failure'
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,2 @@
+If a sale shows in Binance or RedotPay but not on the wall, paste its transaction id (TxID) below, one per line.
+

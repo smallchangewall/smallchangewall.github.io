@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small Change: drawings hidden in payments</title>
+<meta name="description" content="Draw on a 7 by 7 grid. Your drawing becomes the last digits of a payment, and the blockchain keeps it. Each drawing can be claimed once.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://smallchangewall.github.io/">
+<meta property="og:image" content="https://smallchangewall.github.io/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A heart drawn with coins next to the payment amount that contains it">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Small Change">
+<meta property="og:description" content="Every drawing on this wall is hidden inside a payment. Each one can be claimed once.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Crect width='7' height='7' rx='1.4' fill='%23C41C35'/%3E%3Cg fill='%23FFE9E3'%3E%3Ccircle cx='2.3' cy='2.6' r='.9'/%3E%3Ccircle cx='4.7' cy='2.6' r='.9'/%3E%3Ccircle cx='3.5' cy='4.2' r='1'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Martian+Mono:wght@400;700&family=Onest:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="studio" id="studio">
+  <header class="top">
+    <a class="mark" href="./">Small Change</a>
+    <nav><a href="#wall">The wall</a><a href="#how">How it works</a></nav>
+  </header>
+
+  <p class="notice" id="notice" hidden></p>
+
+  <main class="desk">
+    <section class="intro">
+      <h1>Hide a drawing inside a payment.</h1>
+      <p>The dollars set its size on the wall. The digits after the point <em>are</em> the drawing. Each one can be claimed once.</p>
+    </section>
+
+    <section class="matwrap" aria-label="Drawing mat">
+      <div class="mat" id="mat" role="group" aria-label="7 by 7 drawing mat. Arrow keys move, space places a coin."></div>
+      <div class="tools">
+        <button type="button" id="surprise">Surprise me</button>
+        <button type="button" id="mirror" aria-pressed="false">Mirror</button>
+        <button type="button" id="clear">Clear</button>
+      </div>
+    </section>
+
+    <section class="till">
+      <fieldset class="inks" id="inks"><legend>Ink</legend></fieldset>
+      <fieldset class="sizes" id="sizes"><legend>Size on the wall</legend></fieldset>
+      <p class="status" id="status" role="status"></p>
+      <button type="button" class="pay" id="pay"></button>
+      <p class="paynote" id="paynote"></p>
+      <details class="byhand" id="byhand">
+        <summary>Pay by hand instead</summary>
+        <ol>
+          <li>Use your own wallet (MetaMask, Trust Wallet, Binance Web3 Wallet). Exchange withdrawals round the amount, which erases the drawing.</li>
+          <li>Send <b>USDT</b> on <b>BNB Smart Chain (BEP20)</b> only, with a few cents of BNB for the network fee.</li>
+          <li>Paste this exact amount: <button type="button" class="copy" id="copyamount"></button></li>
+          <li>Send it to: <button type="button" class="copy" id="copyaddress"></button></li>
+        </ol>
+      </details>
+    </section>
+
+    <div class="amount" id="amount" aria-live="off"></div>
+  </main>
+</div>
+
+<section class="wall" id="wall">
+  <div class="head">
+    <h2>The wall</h2>
+    <p id="count"></p>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <button type="button" class="more" id="more" hidden>Show more</button>
+
+  <h3>Classics, and whether anyone has claimed them</h3>
+  <div class="classics" id="classics"></div>
+</section>
+
+<section class="how" id="how">
+  <div>
+    <h2>How it works</h2>
+    <p>USDT on BNB Smart Chain has 18 digits after the decimal point. Almost nobody looks at the last ones, because together they are worth less than nine cents.</p>
+    <p>A 7 by 7 drawing in one of 8 inks fits there exactly. When you pay, the blockchain stores the amount, and the amount is your drawing. This site has no database of pictures. It reads payments and draws what it finds.</p>
+    <p>That also means nobody can fake an early claim. The payment shows which wallet drew it and at what second.</p>
+  </div>
+  <form class="reader" id="reader">
+    <label for="readerinput">Check it yourself</label>
+    <p>Paste an amount or a transaction id and see what is inside.</p>
+    <div class="row">
+      <input id="readerinput" autocomplete="off" spellcheck="false" placeholder="2.0…">
+      <button type="submit">Read it</button>
+    </div>
+    <div class="result" id="readerresult" role="status"></div>
+  </form>
+</section>
+
+<section class="terms" id="terms">
+  <h2>What you are buying</h2>
+  <ul>
+    <li>A place on this wall, tied to the wallet that paid. It is for fun. It is not an investment, a token or an NFT, and there is nothing to resell.</li>
+    <li>You do not get copyright or any other legal right over the shape.</li>
+    <li>Payments cannot be reversed. If two people pay for the same drawing, the first payment on the chain gets it, and the second person is refunded.</li>
+    <li>Hateful or sexual drawings are taken off the wall without a refund.</li>
+  </ul>
+  <p id="contact"></p>
+</section>
+
+<dialog class="card" id="card" aria-labelledby="cardtitle">
+  <div class="art" id="cardart"></div>
+  <div class="facts">
+    <h2 id="cardtitle"></h2>
+    <p class="digits" id="carddigits"></p>
+    <dl id="cardfacts"></dl>
+    <div class="actions" id="cardactions"></div>
+  </div>
+  <button type="button" class="close" id="cardclose" aria-label="Close">×</button>
+</dialog>
+
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
