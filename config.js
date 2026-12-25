@@ -17,7 +17,7 @@ globalThis.SMALL_CHANGE_CONFIG = {
   minDollars: 2,
 
   // How buyers reach you, for example 'Telegram @yourname'. Everyone can see it.
-  contact: '',
+  contact: 'github.com/smallchangewall/smallchangewall.github.io/issues',
 
   // Transaction ids of drawings you want taken off the wall.
   hidden: [],
